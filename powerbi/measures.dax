@@ -1,0 +1,18 @@
+Transaction Count = SUM(vw_ReconciliationKPI[transaction_count])
+
+Gross Amount AED = SUM(vw_ReconciliationKPI[gross_amount_aed])
+
+Exception Count = SUM(vw_ReconciliationKPI[exception_count])
+
+Exception Amount AED = SUM(vw_ReconciliationKPI[exception_amount_aed])
+
+Matched Count = CALCULATE([Transaction Count], vw_ReconciliationKPI[status] = "Matched")
+
+Match Rate = DIVIDE([Matched Count], [Transaction Count], 0)
+
+Average Settlement Delay = DIVIDE(
+    SUMX(vw_ReconciliationKPI, vw_ReconciliationKPI[avg_delay_days] * vw_ReconciliationKPI[transaction_count]),
+    [Transaction Count],
+    0
+)
+
