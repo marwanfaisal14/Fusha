@@ -1,22 +1,40 @@
-# فُسحة | Fusha
+# Settlement Reconciliation Analytics | مراقبة التسويات المالية
 
-**A tiny Arabic-first break companion.** Pick the time you have and your current energy, then get a small activity to reset your day.
+مشروع تحليلات مصرفية تجريبي يركز على متابعة مطابقة المعاملات بين سجل العمليات وسجلات الشريك، وتحديد الفروقات والمبالغ المفقودة والتسويات المتأخرة. بُني ليعرض مهارات عملية في **SQL وPython وPower BI**، بما يتصل بتحليلات التسويات المصرفية.
 
-## Run it
+> البيانات اصطناعية بالكامل ومخصصة للتعلم وعرض المشروع، وليست سجلات مصرفية حقيقية.
 
-Open `index.html` in any modern browser. No build step, account, or dependencies are needed. Google Fonts are optional; the page has local sans-serif fallbacks.
+## سؤال العمل
 
-## Features
+أين تتراكم استثناءات التسوية؟ وما أثرها على قيمة العمليات، حسب البنك والقناة والشهر؟
 
-- Suggestions for 5, 15, or 30 minutes.
-- Activities adapted to low, medium, or high energy.
-- A simple countdown timer.
-- Responsive right-to-left Arabic layout.
+## مكونات المشروع
 
-## Files
+- `data/settlement_transactions.csv`: 2,400 معاملة تجريبية قابلة للاستيراد إلى SQL Server.
+- `python/generate_data.py`: إعادة توليد بيانات عشوائية ثابتة البذرة.
+- `python/analyze_settlements.py`: تلخيص الأداء شهريًا وإنتاج ملف مهيأ لـ Power BI.
+- `sql/schema.sql`: إنشاء قاعدة البيانات والجدول والفهرس ووجهة مؤشرات المطابقة.
+- `powerbi/`: تعريف المقاييس وخطوات بناء لوحة Power BI.
 
-- `index.html` — accessible page structure and Arabic content.
-- `style.css` — responsive visual design.
-- `app.js` — suggestion selection and timer behavior.
+## التشغيل
 
-«فسحة» مساحة بسيطة تقترح استراحة واقعية تناسب وقتك وطاقتك، بدل ما تتركك محتارًا كيف تفصل بين المهام.
+1. شغّل `python python/generate_data.py` لإنشاء CSV للمعاملات.
+2. في SQL Server Management Studio، شغّل `sql/schema.sql`.
+3. استورد `data/settlement_transactions.csv` إلى `dbo.SettlementTransaction` باستخدام Import Flat File، واضبط `partner_amount` كقيمة فارغة عند غيابها.
+4. شغّل `python python/analyze_settlements.py` لإنتاج `data/monthly_reconciliation_summary.csv`.
+5. في Power BI Desktop، اتصل بقاعدة `SettlementAnalytics` واستخدم `dbo.vw_ReconciliationKPI`، أو استورد ملف الملخص الناتج.
+
+## مؤشرات مقترحة في Power BI
+
+- حجم العمليات وقيمتها الإجمالية.
+- معدل المطابقة = العمليات المطابقة ÷ إجمالي العمليات.
+- عدد الاستثناءات وقيمتها.
+- متوسط تأخر التسوية بالأيام.
+- اتجاه شهري مع تفصيل البنك والقناة والحالة.
+
+استيراد الجدول مباشرةً إلى SQL أفضل إذا كنت تريد تصفية يومية؛ ملف الملخص مناسب كنموذج عرض سريع. كل المبالغ بالدرهم الإماراتي.
+
+## تصميم اللوحة
+
+راجع `powerbi/dashboard_guide.md` و`powerbi/measures.dax` لبناء لوحة من صفحة واحدة. ملف `.pbix` يتطلب Power BI Desktop ولا يمكن إنشاؤه من بيئة المشروع هذه؛ لذلك يوفر المستودع البيانات والنموذج والمقاييس اللازمة لإعادة بنائه.
+
